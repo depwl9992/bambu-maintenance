@@ -5,19 +5,58 @@ Anyone who's ever had to play Twister just to grease the screws on a Bambu print
 
 So I had Claude.AI vibecode a maintenance script for cleaning and greasing z-screws and oiling rails on our H2D.
 
-`bed_cycle.py` will generate the .gcode and .gcode.3mf files needed to run on any Bambu printer. This will simply home the print head and run the z-axis from top to bottom and back up 200x times.
+## What it does
 
-Command line args:
-- `--printer <model>` - h2d, h2dpro, h3c, p1p, x1c, a1, a1mini, etc.
-- `--list` - List all printer models supported.
-- `--printer all` is allowed and will generate one file per model.
-- `--top <##>` - In mm. The highest the print bed will travel. Limited by printer model's zmax.
-- `--bottom <##>` - In mm. The lowest the print bed will travel. Limited by (--top - 5).
-- `--speed <##>` - In mm/sec. Default is 10.0. All models support >= 20 mm/sec.
-- `--dwell <##>` - In seconds. The amount of time the print bed will pause either at the top or the bottom before reversing direction.
-- `--cycles <##>` - In counts. The number of full up/down cycles.
-- `--out <string>` - The base output name. Default is bed_cycle_&lt;printer&gt;.
+`bed_cycle.py` generates a `.gcode` and a ready-to-print `.gcode.3mf` for any current Bambu printer. The job:
+
+1. Turns the heaters and part fan off.
+2. Homes all axes (`G28`) so Z is known.
+3. Runs Z from top to bottom and back, pausing at each end, 200 times by default (roughly 6–8 hours at 5 mm/s).
+
+Bambu firmware has no loop command, so the cycles are written out in full. **To exit, just stop the job on the printer.**
+
+## Just want the files?
+
+Download the `.gcode.3mf` for your printer from the [Releases](../../releases) page (Z range = printer max minus 5 mm, 5 mm/s, 10 s pauses). Then either:
+
+- copy it to a USB drive / SD card and start it from the printer's screen, or
+- open it in Bambu Studio and click **Print plate**. If asked to map filament, pick any slot; nothing is extruded. Turn off bed leveling, flow calibration and timelapse.
+
+## Before you start
+
+- Wipe any blob off the nozzle. Homing touches the nozzle to the bed.
+- Keep hands and tools out of the bed's path while it's moving.
+- Tested on the H2D. Other models are built from Bambu Studio's official printer profiles but haven't all been run on real hardware. The X2D (mixed direct-drive/Bowden) is the least certain.
+
+## Making your own
+
+Requires Python 3 and no extra packages.
+
+```
+python bed_cycle.py --list
+python bed_cycle.py --printer x1c --speed 5
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--printer <model>` | `h2d` | `a1`, `a1mini`, `a2l`, `h2c`, `h2d`, `h2dpro`, `h2s`, `h3c`, `p1p`, `p1s`, `p2s`, `p3c`, `x1`, `x1c`, `x1e`, `x2d`, or `all` (one file pair per model) |
+| `--list` | | List supported printers and their Z limits |
+| `--top <mm>` | `10` | Top of travel: the bed's closest point to the nozzle. Minimum 5 |
+| `--bottom <mm>` | printer max − 5 | Bottom of travel. Can't exceed the printer's max Z |
+| `--speed <mm/s>` | `10` | Z speed. All models allow at least 20 |
+| `--dwell <s>` | `10` | Pause at the top and at the bottom |
+| `--cycles <n>` | `200` | Number of full down-and-up cycles |
+| `--out <name>` | `bed_cycle_<printer>` | Base name for the output files |
 
 Examples:
-- `--printer h2d --speed 5` - Ensures output 3mf file will run on an H2D and limits the top setting to 320 and sets the bed speed to 5mm/sec.
-- `--printer a1mini` - For this model, the hot-end rather than the print bed will move. However the purpose is to spin the z-screws for cleaning and greasing.
+
+- `--printer h2d --speed 5`: H2D file, Z 10 → 315 mm at 5 mm/s.
+- `--printer a1mini`: on the A1 and A1 mini the gantry moves instead of the bed, but the z-screws still get the full run for cleaning and greasing.
+
+## Why not MakerWorld?
+
+MakerWorld only accepts project files with a model in them and re-slices everything in the cloud, so a G-code-only maintenance job can't be uploaded there.
+
+## License
+
+Public domain ([Unlicense](LICENSE)).
