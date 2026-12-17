@@ -17,7 +17,7 @@ Bambu firmware has no loop command, so the cycles are written out in full. **To 
 
 ## Just want the files?
 
-Download the `.gcode.3mf` for your printer from the [Releases](../../releases) page (Z range = printer max minus 5 mm, 5 mm/s, 10 s pauses). Then either:
+Download the `.gcode.3mf` for your printer from the [ZIP file](bed_cycle_all_printers.zip) (Z range = printer max minus 5 mm, 5 mm/s, 10 s pauses). Then either:
 
 - copy it to a USB drive / SD card and start it from the printer's screen, or
 - open it in Bambu Studio and click **Print plate**. If asked to map filament, pick any slot; nothing is extruded. Turn off bed leveling, flow calibration and timelapse.
